@@ -2,6 +2,10 @@
 
 Detecta y oculta documentos de identidad latinoamericanos (DNI, RUC, CPF, CNPJ, CURP, RFC, NIT, CUIT, RUT…) antes de enviar texto a un modelo de IA. Es el mismo núcleo en Rust, compilado a WebAssembly.
 
+```bash
+npm install latam-pii
+```
+
 ```js
 import { Detector } from "latam-pii";
 
