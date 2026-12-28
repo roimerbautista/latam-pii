@@ -2,6 +2,13 @@
 
 ## [Sin publicar]
 
+## [0.1.1] - 2026-12-28
+
+### Corregido
+- El paquete de npm fallaba en Node 20 y en versiones de Node 22, y `require()` no funcionaba. Ahora funciona con `import` y `require()` en Node 20 o superior, y en bundlers sin configuración, con el WebAssembly incluido.
+- Tipos de TypeScript: las opciones de `new Detector()` son opcionales y tienen tipo.
+- Los README de crates.io y PyPI explican la instalación con `pip install latam-pii` y `npm install latam-pii`, y la consola ya tiene su README en crates.io.
+
 ## [0.1.0] - 2026-12-28
 
 ### Agregado

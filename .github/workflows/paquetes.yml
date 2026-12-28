@@ -75,11 +75,9 @@ jobs:
       - name: Compilar
         run: |
           npm install -g wasm-pack
-          wasm-pack build --release --target bundler --out-dir pkg --out-name latam_pii
-          # wasm-pack usa el nombre del crate; el paquete de npm se llama latam-pii.
-          node -e "const f='pkg/package.json';const p=require('./'+f);p.name='latam-pii';require('fs').writeFileSync(f,JSON.stringify(p,null,2))"
-          cp README.md pkg/README.md
-          npm pack ./pkg
+          npm ci
+          npm run build
+          npm pack
       - uses: actions/upload-artifact@v4
         with:
           name: npm
