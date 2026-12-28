@@ -1,11 +1,11 @@
 // Pruebas del paquete de JavaScript. Todos los números son inventados.
-// Compila primero: wasm-pack build --target nodejs --out-dir pkg-node --out-name latam_pii
+// Compila primero: npm ci && npm run build
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { Detector, Vault, countries, isValid } = require("../pkg-node/latam_pii.js");
+const { Detector, Vault, countries, isValid } = require("latam-pii");
 
 test("oculta y restaura", () => {
   const original = "Cliente con DNI 12345678, RUC 20123456786.";

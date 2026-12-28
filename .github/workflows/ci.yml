@@ -77,8 +77,30 @@ jobs:
         run: |
           cargo fmt -- --check
           cargo clippy --target wasm32-unknown-unknown -- -D warnings
-      - name: Compilar y probar
+      - name: Compilar el paquete
         run: |
           npm install -g wasm-pack
-          wasm-pack build --target nodejs --out-dir pkg-node --out-name latam_pii
-          node --test test/latam_pii.test.mjs
+          npm ci
+          npm run build
+          # Se prueba el mismo archivo que se publica, instalado en un proyecto vacío.
+          mkdir -p "$RUNNER_TEMP/prueba"
+          npm pack --pack-destination "$RUNNER_TEMP/prueba"
+          cp test/*.mjs "$RUNNER_TEMP/prueba"
+          cd "$RUNNER_TEMP/prueba"
+          npm init -y
+          npm install ./latam-pii-*.tgz
+      - name: Probar en Node 22
+        run: node --test latam_pii.test.mjs paquete.test.mjs
+        working-directory: ${{ runner.temp }}/prueba
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Probar en Node 20
+        run: node --test latam_pii.test.mjs paquete.test.mjs
+        working-directory: ${{ runner.temp }}/prueba
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Probar en Node 24
+        run: node --test latam_pii.test.mjs paquete.test.mjs
+        working-directory: ${{ runner.temp }}/prueba

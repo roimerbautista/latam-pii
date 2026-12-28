@@ -1,0 +1,41 @@
+{
+  "name": "latam-pii",
+  "version": "0.1.1",
+  "description": "Detect and redact Latin American ID numbers (DNI, RUC, CUIT, RUT, CPF, CNPJ, CURP, RFC, NIT) before sending text to an AI model.",
+  "keywords": ["pii", "redaction", "privacy", "latam", "llm"],
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/roimerbautista/latam-pii.git",
+    "directory": "bindings/js"
+  },
+  "type": "module",
+  "main": "./dist/latam_pii.cjs",
+  "module": "./dist/latam_pii.js",
+  "types": "./dist/latam_pii.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/latam_pii.d.ts",
+        "default": "./dist/latam_pii.js"
+      },
+      "require": {
+        "types": "./dist/latam_pii.d.cts",
+        "default": "./dist/latam_pii.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": ["dist"],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/compilar.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0"
+  }
+}

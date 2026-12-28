@@ -67,7 +67,7 @@ dependencies = [
 
 [[package]]
 name = "latam-pii"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "regex",
  "serde",
@@ -75,7 +75,7 @@ dependencies = [
 
 [[package]]
 name = "latam-pii-js"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "latam-pii",
  "serde",

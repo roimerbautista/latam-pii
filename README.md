@@ -9,7 +9,7 @@ Entrada:   Hola, soy Ana (DNI 12345678) y facturo al RUC 20123456786.
 Al modelo: Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
 ```
 
-> **Estado:** primera versión (0.1.0). Cubre **Perú**, **Brasil**, **México**, **Colombia**, **Argentina**, **Chile**, **Ecuador** y **Venezuela**.
+> **Estado:** primera versión (0.1.1). Cubre **Perú**, **Brasil**, **México**, **Colombia**, **Argentina**, **Chile**, **Ecuador** y **Venezuela**.
 
 ## Por qué
 
@@ -122,7 +122,7 @@ console.log(r.text);                                  // Mi DNI es [PE_DNI_1]
 console.log(r.vault.restore("DNI [PE_DNI_1] listo"));  // DNI 12345678 listo
 ```
 
-En JavaScript las posiciones están en unidades UTF-16. Más detalles y cómo compilarlo, en [bindings/js](bindings/js/README.md).
+Funciona con `import` y con `require()` en Node 20 o superior, y en navegadores con cualquier bundler. En JavaScript las posiciones están en unidades UTF-16. Más detalles y cómo compilarlo, en [bindings/js](bindings/js/README.md).
 
 ### Desde la consola
 
@@ -199,7 +199,7 @@ Input:     Hola, soy Ana (DNI 12345678) y facturo al RUC 20123456786.
 To model:  Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
 ```
 
-> **Status:** first version (0.1.0). It covers **Peru**, **Brazil**, **Mexico**, **Colombia**, **Argentina**, **Chile**, **Ecuador** and **Venezuela**.
+> **Status:** first version (0.1.1). It covers **Peru**, **Brazil**, **Mexico**, **Colombia**, **Argentina**, **Chile**, **Ecuador** and **Venezuela**.
 
 ### Why
 
@@ -243,7 +243,7 @@ assert_eq!(r.text, "Cliente con DNI [PE_DNI_1], RUC [PE_RUC_1].");
 assert_eq!(r.vault.restore("RUC [PE_RUC_1]"), "RUC 20123456786");
 ```
 
-JavaScript: `npm install latam-pii`, a WebAssembly package (see [its README](bindings/js/README.md)); offsets are UTF-16 based.
+JavaScript: `npm install latam-pii`, a WebAssembly package for Node 20+ (`import` or `require()`) and browsers (see [its README](bindings/js/README.md)); offsets are UTF-16 based.
 
 Python: `pip install latam-pii` (see [its README](bindings/python/README.md)); offsets are character based. `latam_pii.presidio.LatamPiiRecognizer` plugs these documents into a Microsoft Presidio analyzer.
 

@@ -65,7 +65,12 @@ impl Detector {
     /// `new Detector({ countries: ["PE"], kinds: ["PE_RUC"], minConfidence: 0.5 })`;
     /// todas las opciones son opcionales.
     #[wasm_bindgen(constructor)]
-    pub fn new(options: JsValue) -> Result<Detector, JsError> {
+    pub fn new(
+        #[wasm_bindgen(
+            unchecked_optional_param_type = "{ countries?: string[]; kinds?: string[]; minConfidence?: number }"
+        )]
+        options: JsValue,
+    ) -> Result<Detector, JsError> {
         let opts: Options = if options.is_undefined() || options.is_null() {
             Options::default()
         } else {

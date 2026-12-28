@@ -19,7 +19,7 @@ body:
     id: version
     attributes:
       label: Versión y lenguaje
-      placeholder: 0.1.0, Rust / Python / JavaScript / consola
+      placeholder: 0.1.1, Rust / Python / JavaScript / consola
   - type: checkboxes
     id: datos
     attributes:
