@@ -2,6 +2,10 @@
 
 Detecta y oculta documentos de identidad latinoamericanos (DNI, RUC, CPF, CNPJ, CURP, RFC, NIT, CUIT, RUT…) antes de enviar texto a un modelo de IA. El núcleo está escrito en Rust.
 
+```bash
+pip install latam-pii
+```
+
 ```python
 import latam_pii
 
@@ -29,7 +33,7 @@ analyzer.registry.add_recognizer(LatamPiiRecognizer(countries=["PE"]))
 resultados = analyzer.analyze("Mi DNI es 12345678", language="es")
 ```
 
-Las entidades se llaman `PE_DNI`, `BR_CPF`, `MX_CURP`, etc. Instálalo con el extra `presidio` (`pip install "latam-pii[presidio]"`, cuando esté publicado).
+Las entidades se llaman `PE_DNI`, `BR_CPF`, `MX_CURP`, etc. Instálalo con el extra `presidio` (`pip install "latam-pii[presidio]"`).
 
 ## Compilar desde el código
 
