@@ -22,6 +22,8 @@ pub enum Country {
     MX,
     /// Perú / Peru
     PE,
+    /// Uruguay
+    UY,
     /// Venezuela
     VE,
 }
@@ -38,6 +40,7 @@ impl Country {
         Country::EC,
         Country::VE,
         Country::BR,
+        Country::UY,
     ];
 
     /// Código ISO 3166-1 alfa-2. / ISO 3166-1 alpha-2 code.
@@ -50,6 +53,7 @@ impl Country {
             Country::EC => "EC",
             Country::MX => "MX",
             Country::PE => "PE",
+            Country::UY => "UY",
             Country::VE => "VE",
         }
     }
@@ -68,10 +72,11 @@ impl Country {
             Country::AR => &[IdKind::ArCuit, IdKind::ArDni],
             Country::BR => &[IdKind::BrCnpj, IdKind::BrCpf],
             Country::CL => &[IdKind::ClRut],
-            Country::CO => &[IdKind::CoNit, IdKind::CoCc],
+            Country::CO => &[IdKind::CoNit, IdKind::CoCc, IdKind::CoRadicado],
             Country::EC => &[IdKind::EcRuc, IdKind::EcCi],
             Country::MX => &[IdKind::MxCurp, IdKind::MxRfc],
             Country::PE => &[IdKind::PeRuc, IdKind::PeDni, IdKind::PeCe],
+            Country::UY => &[IdKind::UyRut, IdKind::UyCi],
             Country::VE => &[IdKind::VeRif, IdKind::VeCi],
         }
     }
@@ -109,6 +114,11 @@ pub enum IdKind {
     /// Colombia: cédula de ciudadanía (sin dígito verificador). Requiere contexto.
     #[cfg_attr(feature = "serde", serde(rename = "CO_CC"))]
     CoCc,
+    /// Colombia: número de radicación de un proceso judicial (código único del
+    /// proceso, 23 dígitos, sin dígito verificador). No es un documento de
+    /// identidad, pero con él se consultan las partes del proceso.
+    #[cfg_attr(feature = "serde", serde(rename = "CO_RADICADO"))]
+    CoRadicado,
     /// Ecuador: cédula de identidad (10 dígitos con dígito verificador).
     #[cfg_attr(feature = "serde", serde(rename = "EC_CI"))]
     EcCi,
@@ -130,6 +140,12 @@ pub enum IdKind {
     /// Perú: carné de extranjería. Requiere contexto.
     #[cfg_attr(feature = "serde", serde(rename = "PE_CE"))]
     PeCe,
+    /// Uruguay: RUT (12 dígitos con dígito verificador).
+    #[cfg_attr(feature = "serde", serde(rename = "UY_RUT"))]
+    UyRut,
+    /// Uruguay: cédula de identidad (7 u 8 dígitos con dígito verificador).
+    #[cfg_attr(feature = "serde", serde(rename = "UY_CI"))]
+    UyCi,
     /// Venezuela: RIF (letra V, E, J, P o G, 8 dígitos y dígito verificador).
     #[cfg_attr(feature = "serde", serde(rename = "VE_RIF"))]
     VeRif,
@@ -149,6 +165,7 @@ impl IdKind {
             IdKind::ClRut => "CL_RUT",
             IdKind::CoNit => "CO_NIT",
             IdKind::CoCc => "CO_CC",
+            IdKind::CoRadicado => "CO_RADICADO",
             IdKind::EcCi => "EC_CI",
             IdKind::EcRuc => "EC_RUC",
             IdKind::MxCurp => "MX_CURP",
@@ -156,6 +173,8 @@ impl IdKind {
             IdKind::PeDni => "PE_DNI",
             IdKind::PeRuc => "PE_RUC",
             IdKind::PeCe => "PE_CE",
+            IdKind::UyRut => "UY_RUT",
+            IdKind::UyCi => "UY_CI",
             IdKind::VeRif => "VE_RIF",
             IdKind::VeCi => "VE_CI",
         }
@@ -177,10 +196,11 @@ impl IdKind {
             IdKind::ArCuit | IdKind::ArDni => Country::AR,
             IdKind::BrCpf | IdKind::BrCnpj => Country::BR,
             IdKind::ClRut => Country::CL,
-            IdKind::CoNit | IdKind::CoCc => Country::CO,
+            IdKind::CoNit | IdKind::CoCc | IdKind::CoRadicado => Country::CO,
             IdKind::EcCi | IdKind::EcRuc => Country::EC,
             IdKind::MxCurp | IdKind::MxRfc => Country::MX,
             IdKind::PeDni | IdKind::PeRuc | IdKind::PeCe => Country::PE,
+            IdKind::UyRut | IdKind::UyCi => Country::UY,
             IdKind::VeRif | IdKind::VeCi => Country::VE,
         }
     }
@@ -195,6 +215,7 @@ impl IdKind {
             IdKind::ClRut => "RUT/RUN (Chile)",
             IdKind::CoNit => "NIT (Colombia)",
             IdKind::CoCc => "Cédula de ciudadanía (Colombia)",
+            IdKind::CoRadicado => "Radicado de proceso judicial (Colombia)",
             IdKind::EcCi => "Cédula de identidad (Ecuador)",
             IdKind::EcRuc => "RUC (Ecuador)",
             IdKind::MxCurp => "CURP (México)",
@@ -202,6 +223,8 @@ impl IdKind {
             IdKind::PeDni => "DNI (Perú)",
             IdKind::PeRuc => "RUC (Perú)",
             IdKind::PeCe => "Carné de extranjería (Perú)",
+            IdKind::UyRut => "RUT (Uruguay)",
+            IdKind::UyCi => "Cédula de identidad (Uruguay)",
             IdKind::VeRif => "RIF (Venezuela)",
             IdKind::VeCi => "Cédula de identidad (Venezuela)",
         }
@@ -221,7 +244,7 @@ mod tests {
     #[test]
     fn all_incluye_cada_pais_y_sus_tipos() {
         // Si agregas un país, súmalo aquí y en `Country::ALL`.
-        for code in ["AR", "BR", "CL", "CO", "EC", "MX", "PE", "VE"] {
+        for code in ["AR", "BR", "CL", "CO", "EC", "MX", "PE", "UY", "VE"] {
             let c =
                 Country::from_code(code).unwrap_or_else(|| panic!("{code} falta en Country::ALL"));
             assert_eq!(c.code(), code);
@@ -230,7 +253,7 @@ mod tests {
                 assert!(k.code().starts_with(code), "{k}");
             }
         }
-        assert_eq!(Country::ALL.len(), 8);
+        assert_eq!(Country::ALL.len(), 9);
         assert_eq!(IdKind::from_code("pe_ruc"), Some(IdKind::PeRuc));
         assert_eq!(IdKind::from_code("XX_YY"), None);
     }

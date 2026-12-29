@@ -18,6 +18,7 @@ from stdnum.ec import ci as ec_ci_mod
 from stdnum.ec import ruc as ec_ruc_mod
 from stdnum.mx import curp, rfc
 from stdnum.pe import cui, ruc
+from stdnum.uy import rut as uy_rut_mod
 from stdnum.ve import rif
 
 OUT = Path(__file__).resolve().parent.parent / "crates/latam-pii/tests/fixtures"
@@ -214,6 +215,35 @@ def ve_rif():
     write("ve_rif.csv", rows)
 
 
+def uy_rut():
+    rows = []
+    for _ in range(500):
+        dept = f"{rng.randint(1, 22):02d}"
+        seq = digits(6)
+        if seq == "000000":
+            seq = "000001"
+        body = dept + seq + "001"
+        check = uy_rut_mod.calc_check_digit(body)
+        if len(check) == 1:
+            good = body + check
+            rows.append((good, uy_rut_mod.is_valid(good)))
+            bad = body + rng.choice([c for c in "0123456789" if c != check])
+            rows.append((bad, uy_rut_mod.is_valid(bad)))
+        else:
+            # Resto 10: ningún dígito hace válido este cuerpo.
+            bad = body + digits(1)
+            rows.append((bad, uy_rut_mod.is_valid(bad)))
+    for _ in range(50):
+        # Prefijo fuera de 01..22, secuencia 000000 o bloque distinto de 001.
+        bad_dept = rng.choice(["00", "23", "99"]) + digits(6) + "001" + digits(1)
+        rows.append((bad_dept, uy_rut_mod.is_valid(bad_dept)))
+        bad_seq = f"{rng.randint(1, 22):02d}000000001" + digits(1)
+        rows.append((bad_seq, uy_rut_mod.is_valid(bad_seq)))
+        bad_blk = f"{rng.randint(1, 22):02d}" + digits(6) + rng.choice(["000", "002", "100"]) + digits(1)
+        rows.append((bad_blk, uy_rut_mod.is_valid(bad_blk)))
+    write("uy_rut.csv", rows)
+
+
 if __name__ == "__main__":
     pe_ruc()
     pe_dni()
@@ -226,3 +256,4 @@ if __name__ == "__main__":
     cl_rut()
     ec()
     ve_rif()
+    uy_rut()

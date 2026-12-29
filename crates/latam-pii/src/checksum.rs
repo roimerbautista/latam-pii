@@ -169,6 +169,38 @@ pub fn co_nit(n: &str) -> bool {
     dv.chars().next().and_then(|c| c.to_digit(10)) == Some(expected)
 }
 
+/// Códigos DANE (DIVIPOLA) de los 32 departamentos de Colombia y de Bogotá D. C.
+const CO_DEPARTAMENTOS: [u32; 33] = [
+    5, 8, 11, 13, 15, 17, 18, 19, 20, 23, 25, 27, 41, 44, 47, 50, 52, 54, 63, 66, 68, 70, 73, 76,
+    81, 85, 86, 88, 91, 94, 95, 97, 99,
+];
+
+/// Número de radicación de un proceso judicial de Colombia (código único del
+/// proceso, 23 dígitos). No tiene dígito verificador: solo se revisa la forma.
+///
+/// Estructura según el Acuerdo 201 de 1997 del Consejo Superior de la
+/// Judicatura (artículos 1 y 4), con el consecutivo de radicación ampliado a
+/// 5 dígitos en 2002: municipio (5, código DANE), corporación (2), sala o
+/// especialidad (2), despacho (3), año (4), consecutivo de radicación (5) y
+/// consecutivo de recursos (2). Se comprueba que el municipio empiece con el
+/// código de un departamento, que el año esté entre 1900 y 2099 y que el
+/// consecutivo de radicación no sea cero (empieza en 1 cada año).
+///
+/// Fuente: Circular PCSJC19-7 de 2019 del Consejo Superior de la Judicatura,
+/// sobre el cumplimiento del código único de radicación:
+/// <https://portalhistorico.ramajudicial.gov.co/documents/2210871/0/Circular-PCSJC19-7-Cumplimiento-del-C%C3%B3digo-%C3%9Anico-de-Radicaci%C3%B3n.pdf/36ff0668-5465-4660-a6fb-41500bc2784c>
+pub fn co_radicado_shape(n: &str) -> bool {
+    let Some(d) = digits(n) else { return false };
+    if d.len() != 23 {
+        return false;
+    }
+    let departamento = d[0] * 10 + d[1];
+    let year = d[12..16].iter().fold(0, |acc, v| acc * 10 + v);
+    CO_DEPARTAMENTOS.contains(&departamento)
+        && (1900..=2099).contains(&year)
+        && d[16..21].iter().any(|v| *v != 0)
+}
+
 /// CUIT/CUIL de Argentina (11 dígitos).
 pub fn ar_cuit(n: &str) -> bool {
     if n.len() != 11
@@ -296,4 +328,46 @@ pub fn ve_rif(n: &str) -> bool {
         x => 11 - x,
     };
     d[8] == expected
+}
+
+/// Comprueba la estructura del RUT de Uruguay (12 dígitos, departamento 01..22,
+/// secuencia distinta de 000000 y bloque 001), sin revisar el dígito verificador.
+pub(crate) fn uy_rut_shape(n: &str) -> bool {
+    if n.len() != 12 {
+        return false;
+    }
+    let Some(d) = digits(n) else { return false };
+    let dept = d[0] * 10 + d[1];
+    (1..=22).contains(&dept) && &n[2..8] != "000000" && &n[8..11] == "001"
+}
+
+/// RUT de Uruguay (12 dígitos).
+/// Fuente: `python-stdnum` 2.2 (`stdnum.uy.rut`), basado en AGESIC / DGI.
+pub fn uy_rut(n: &str) -> bool {
+    if !uy_rut_shape(n) {
+        return false;
+    }
+    let Some(d) = digits(n) else { return false };
+    let rem = (11 - weighted(&d[..11], &[4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]) % 11) % 11;
+    rem == d[11]
+}
+
+/// Cédula de identidad de Uruguay (6 o 7 dígitos de cuerpo más 1 dígito verificador).
+/// Si el cuerpo tiene 6 dígitos se antepone un 0.
+/// Fuente: <https://identificacioncivil.com/calculadora-digito-verificador-cedula-identidad/>.
+pub fn uy_ci(n: &str) -> bool {
+    if (n.len() != 7 && n.len() != 8) || all_same(n) {
+        return false;
+    }
+    let Some(d) = digits(n) else { return false };
+    let (body, check) = if d.len() == 7 {
+        ([0, d[0], d[1], d[2], d[3], d[4], d[5]], d[6])
+    } else {
+        ([d[0], d[1], d[2], d[3], d[4], d[5], d[6]], d[7])
+    };
+    if body.iter().all(|&x| x == 0) {
+        return false;
+    }
+    let sum = weighted(&body, &[2, 9, 8, 7, 6, 3, 4]);
+    (10 - sum % 10) % 10 == check
 }
