@@ -64,3 +64,7 @@ AFILIACIÓN
 Nombre: Camila Restrepo
 Documento de identidad: {{CO_CC:1234567890}}
 Ciudad: Medellín
+---
+id,ruc,cliente,edad,cpf
+1,{{PE_RUC:20123456786}},Ana Torres,34,{{BR_CPF:123.456.789-09}}
+2,{{PE_RUC:20123456786}},Luis Rojas,41,{{BR_CPF:52998224725}}

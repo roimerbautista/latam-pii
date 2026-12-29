@@ -2,9 +2,18 @@
 
 ## [Sin publicar]
 
+## [0.2.0] - 2026-12-29
+
 ### Agregado
 - Colombia: radicado de un proceso judicial (`CO_RADICADO`), el código único de 23 dígitos del Acuerdo 201 de 1997. No tiene dígito verificador: se revisan el departamento, el año y el consecutivo. Completo, con dos guiones o más y sin espacios se detecta sin contexto; de otra forma, o sin los dos últimos dígitos, necesita una palabra como «radicado», «proceso», «expediente», «tutela» o «CUI» cerca.
 - Uruguay: RUT (`UY_RUT`) y cédula de identidad (`UY_CI`). Gracias a [@MalcolmChen97](https://github.com/MalcolmChen97).
+
+### Corregido
+- Dos documentos separados por una coma sin espacio, como en un CSV (`20123456786,20512345671`), o por una barra quedaban visibles, en todos los países. Las cantidades con coma decimal o de miles siguen sin ocultarse.
+- En un enlace, un documento seguido de `&` (`?dni=12345678&x=1`) quedaba visible.
+
+### Cambiado
+- La guía para contribuir está corregida, hay un código de conducta y la CI comprueba que el proyecto compile con Rust 1.74.
 
 ## [0.1.1] - 2026-12-28
 

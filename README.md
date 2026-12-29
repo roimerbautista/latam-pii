@@ -9,7 +9,7 @@ Entrada:   Hola, soy Ana (DNI 12345678) y facturo al RUC 20123456786.
 Al modelo: Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
 ```
 
-> **Estado:** primera versión (0.1.1). Cubre **Perú**, **Brasil**, **México**, **Colombia**, **Argentina**, **Chile**, **Ecuador**, **Venezuela** y **Uruguay**.
+> **Estado:** versión 0.2.0. Cubre **Perú**, **Brasil**, **México**, **Colombia**, **Argentina**, **Chile**, **Ecuador**, **Venezuela** y **Uruguay**.
 
 ## Por qué
 
@@ -165,6 +165,7 @@ Sobre las palabras clave:
 
 - Se buscan hasta 48 caracteres antes del número y 24 después. No cuentan si en medio hay otro número largo: en «DNI 12345678 y pedido 87654321» solo se oculta el primero. Una hora o una fecha en medio (como en un chat) no las corta.
 - Además de las de cada documento, sirven «documento», «identificación» e «identidad», pero solo justo antes del número (`Nro. de documento: 12345678`): en «el documento factura F0012345» no cuentan. No valen para el carné de extranjería, las cédulas de Colombia y Uruguay ni el DNI argentino, que aceptan números demasiado comunes, ni para el radicado judicial, que no es un documento de identidad. A esas dos cédulas y al DNI argentino sí les sirve una frase inequívoca justo antes: «documento de identidad» o «nro. de documento», con un poco menos de confianza (+0,10).
+- Dos números separados por una coma o una barra (`20123456786,20512345671`, como en un CSV) se revisan por separado. Si la coma parece decimal o de miles (`12345678,50`), se toma como una cantidad y no se oculta.
 - Las siglas cortas y ambiguas («CC», «CI», «CE», «RUN», «CDI») solo cuentan en mayúsculas, o con mayúscula inicial y dos puntos justo antes del número (`Run: 123456785`): «150 cc» o «run the job» no son contexto.
 - También vale la palabra pegada al número (`DNI:12345678`, `RUC20123456786`).
 - Los números escritos con espacios (`50 690 972`, como en un dictado o una foto) se aceptan si hay una palabra clave cerca y no son un trozo de otro número más largo: en `+51 987 654 321` o en una tarjeta `4111 1111 1111 1111` no se busca un DNI.
@@ -204,7 +205,7 @@ Input:     Hola, soy Ana (DNI 12345678) y facturo al RUC 20123456786.
 To model:  Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
 ```
 
-> **Status:** first version (0.1.1). It covers **Peru**, **Brazil**, **Mexico**, **Colombia**, **Argentina**, **Chile**, **Ecuador**, **Venezuela** and **Uruguay**.
+> **Status:** version 0.2.0. It covers **Peru**, **Brazil**, **Mexico**, **Colombia**, **Argentina**, **Chile**, **Ecuador**, **Venezuela** and **Uruguay**.
 
 ### Why
 

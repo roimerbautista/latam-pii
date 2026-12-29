@@ -47,19 +47,91 @@ pub(crate) fn boundary_before(text: &str, start: usize) -> bool {
     let mut before = text[..start].chars().rev();
     match before.next() {
         Some(c) if is_word(c) => false,
-        Some('.' | '-' | '/' | ',') => !before.next().is_some_and(|d| d.is_ascii_digit()),
+        Some('.' | '-') => !before.next().is_some_and(|d| d.is_ascii_digit()),
+        Some(',') => !comma_joins_before(text, start),
+        Some('/') => {
+            !before.next().is_some_and(|d| d.is_ascii_digit()) || slash_separates(text, start - 1)
+        }
         _ => true,
     }
 }
 
-/// No hay una letra o un dígito pegado justo después de `end`.
+/// No hay una letra o un dígito pegado justo después de `end`. Un `&` sí puede
+/// seguir al número: en un enlace separa los parámetros (`?dni=12345678&x=1`).
 pub(crate) fn boundary_after(text: &str, end: usize) -> bool {
     let mut after = text[end..].chars();
     match after.next() {
-        Some(c) if is_word(c) => false,
-        Some('.' | '-' | '/' | ',') => !after.next().is_some_and(|d| d.is_ascii_digit()),
+        Some(c) if is_alnum(c) => false,
+        Some('.' | '-') => !after.next().is_some_and(|d| d.is_ascii_digit()),
+        Some(',') => !comma_joins_after(text, end),
+        Some('/') => {
+            !after.next().is_some_and(|d| d.is_ascii_digit()) || slash_separates(text, end)
+        }
         _ => true,
     }
+}
+
+/// Cuántos dígitos seguidos hay al final de `s`.
+fn digits_at_end(s: &str) -> usize {
+    s.bytes().rev().take_while(u8::is_ascii_digit).count()
+}
+
+/// Cuántos dígitos seguidos hay al principio de `s`.
+fn digits_at_start(s: &str) -> usize {
+    s.bytes().take_while(u8::is_ascii_digit).count()
+}
+
+/// `s` empieza con una coma pegada a otra cosa, como entre las columnas de un CSV.
+fn starts_with_csv_comma(s: &str) -> bool {
+    s.strip_prefix(',')
+        .is_some_and(|rest| rest.chars().next().is_some_and(|c| !c.is_whitespace()))
+}
+
+/// La coma de antes de `start` es parte de un número (`1,234` o `-12,0463731`) y no
+/// la que separa dos columnas (`1,20123456786,Ana`).
+fn comma_joins_before(text: &str, start: usize) -> bool {
+    let left = &text[..start - 1];
+    let left_digits = digits_at_end(left);
+    let right_digits = digits_at_start(&text[start..]);
+    // Más de 8 decimales no se escriben a mano; más de 3 dígitos a la izquierda no
+    // son miles.
+    if !(1..=3).contains(&left_digits) || !(1..=8).contains(&right_digits) {
+        return false;
+    }
+    let after = &text[start + right_digits..];
+    if right_digits == 3 {
+        return !after.starts_with(['.', '-']);
+    }
+    !left[..left.len() - left_digits].ends_with(',') && !starts_with_csv_comma(after)
+}
+
+/// La coma de `end` es parte de un número (`12345678,50` o `123,456`) y no la que
+/// separa dos columnas (`20123456786,25,Lima`).
+fn comma_joins_after(text: &str, end: usize) -> bool {
+    let left = &text[..end];
+    let left_digits = digits_at_end(left);
+    let before = &left[..left.len() - left_digits];
+    let rest = &text[end + 1..];
+    let right_digits = digits_at_start(rest);
+    // Tras un guion o una letra (`…-09`, `…-K`) termina un documento, no una cantidad.
+    if left_digits == 0 || before.ends_with(|c: char| c == '-' || is_word(c)) {
+        return false;
+    }
+    match right_digits {
+        // Con otra coma antes de un número largo (`Ana,20123456786,25`) son columnas.
+        1 | 2 => {
+            !starts_with_csv_comma(&rest[right_digits..])
+                && !(left_digits > 3 && before.ends_with(','))
+        }
+        3 => left_digits <= 3 && !before.ends_with('.'),
+        _ => false,
+    }
+}
+
+/// La barra de `at` separa dos números largos (`20123456786/20512345678`) y no une
+/// dos partes de un código (`12.345.678/0001-95`, `123/2026`).
+fn slash_separates(text: &str, at: usize) -> bool {
+    digits_at_end(&text[..at]) >= 6 && digits_at_start(&text[at + 1..]) >= 6
 }
 
 /// Justo antes de `start` hay otro grupo de 3 dígitos o más separado por un
@@ -326,6 +398,45 @@ fn sigla_con_mayuscula_inicial_y_dos_puntos() {
     assert!(!has_context("Run the job 123456785", 12, 21, &kw));
     assert!(!has_context("run: 123456785", 5, 14, &kw));
     assert!(!has_context("Cc: juan, total 80123456", 16, 24, &["CC"]));
+}
+
+#[cfg(test)]
+#[test]
+fn coma_entre_columnas_o_dentro_de_un_numero() {
+    // Límite de antes y de después del tramo entre corchetes.
+    let at = |t: &str| {
+        let (start, end) = (t.find('[').unwrap(), t.find(']').unwrap() - 1);
+        let clean = t.replace(['[', ']'], "");
+        (boundary_before(&clean, start), boundary_after(&clean, end))
+    };
+    for t in [
+        "20123456786,[20123456786]",
+        "[20123456786],20123456786",
+        "1,[20123456786],Ana",
+        "1,[20123456786]",
+        "Ana,[80123456],25,Lima",
+        "Ana,[20123456786],25",
+        "[123.456.789-09],123.456.789-09",
+        "1,[900.123.456-8],25",
+        "[12.345.678-K],25",
+        "7,[PEGJ800101HDFRRN03],45",
+        "[20123456786]/20512345678",
+        "clientes/[20123456786]/editar",
+        "?dni=[12345678]&x=1",
+    ] {
+        assert_eq!(at(t), (true, true), "{t}");
+    }
+    for t in [
+        "[12345678],50",
+        "[123],456",
+        "[12.345.678]/0001-95",
+        "[12345678],5.",
+    ] {
+        assert!(!at(t).1, "{t}");
+    }
+    for t in ["1,[234]", "-12,[0463731]", "0,[12345678] m", "123/[2026]"] {
+        assert!(!at(t).0, "{t}");
+    }
 }
 
 #[cfg(test)]
