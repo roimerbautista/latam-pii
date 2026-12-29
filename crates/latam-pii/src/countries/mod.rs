@@ -13,6 +13,7 @@ mod co;
 mod ec;
 mod mx;
 mod pe;
+mod uy;
 mod ve;
 
 /// Resultado de validar un candidato.
@@ -89,13 +90,14 @@ impl Recognizer {
             pattern: Regex::new(pattern).expect("patrón inválido en un reconocedor"),
             context,
             // El carné de extranjería acepta cualquier código de 8 a 12 caracteres, y
-            // la cédula colombiana y el DNI argentino cualquier número de 6 a 10 dígitos:
-            // con una palabra genérica bastaría para tapar facturas y expedientes. A
-            // estos dos últimos sí les sirve una frase inequívoca. El radicado judicial
-            // no es un documento de identidad, así que «documento» no le sirve.
+            // la cédula colombiana y el DNI argentino cualquier número de 6 a 10 dígitos;
+            // con la uruguaya acierta por azar 1 de cada 10. Con una palabra genérica
+            // bastaría para tapar facturas y expedientes. A estos tres últimos sí les
+            // sirve una frase inequívoca. El radicado judicial no es un documento de
+            // identidad, así que «documento» no le sirve.
             generic: match kind {
                 IdKind::PeCe | IdKind::CoRadicado => Generic::No,
-                IdKind::CoCc | IdKind::ArDni => Generic::Phrase,
+                IdKind::CoCc | IdKind::ArDni | IdKind::UyCi => Generic::Phrase,
                 _ => Generic::Word,
             },
             check,
@@ -113,6 +115,7 @@ pub(crate) fn recognizers_for(country: Country) -> Vec<Recognizer> {
         Country::EC => ec::recognizers(),
         Country::MX => mx::recognizers(),
         Country::PE => pe::recognizers(),
+        Country::UY => uy::recognizers(),
         Country::VE => ve::recognizers(),
     }
 }

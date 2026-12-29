@@ -4,6 +4,7 @@
 
 ### Agregado
 - Colombia: radicado de un proceso judicial (`CO_RADICADO`), el código único de 23 dígitos del Acuerdo 201 de 1997. No tiene dígito verificador: se revisan el departamento, el año y el consecutivo. Completo y con guiones se detecta sin contexto; seguido, con espacios o sin los dos últimos dígitos necesita «radicado», «rad.», «proceso», «expediente» o «tutela» cerca.
+- Uruguay: RUT (`UY_RUT`) y cédula de identidad (`UY_CI`). Gracias a [@MalcolmChen97](https://github.com/MalcolmChen97).
 
 ## [0.1.1] - 2026-12-28
 
