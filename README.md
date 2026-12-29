@@ -28,7 +28,7 @@ Las herramientas abiertas más usadas para ocultar datos personales (como Micros
 | `MX_RFC` | RFC de México con homoclave (personas y empresas) | Fecha y dígito verificador. Si el verificador no cuadra (pasa con RFC antiguos), igual se oculta si hay «RFC» antes, con menos confianza. |
 | `CO_NIT` | NIT de Colombia | Dígito de verificación de la DIAN. Con guion se detecta sin contexto; sin guion necesita «NIT» cerca. |
 | `CO_CC` | Cédula de ciudadanía de Colombia | Necesita una palabra clave cerca («cédula», «C.C.»). |
-| `CO_RADICADO` | Radicado de un proceso judicial de Colombia (código único del proceso, 23 dígitos) | Sin dígito verificador: se revisan el departamento, el año y el consecutivo. Completo y con guiones (`11001-31-03-001-2099-00123-00` o `11001-3103-001-2099-00123-00`) se detecta sin contexto; seguido, con espacios o sin los dos últimos dígitos necesita «radicado», «rad.», «proceso», «expediente» o «tutela» cerca. |
+| `CO_RADICADO` | Radicado de un proceso judicial de Colombia (código único del proceso, 23 dígitos) | Sin dígito verificador: se revisan el departamento, el año y el consecutivo. Completo, con dos guiones o más y sin espacios (`11001-31-03-001-2099-00123-00` o `11001-3103-001-2099-00123-00`) se detecta sin contexto; de otra forma, o sin los dos últimos dígitos, necesita una palabra como «radicado», «proceso», «expediente», «tutela» o «CUI» cerca. |
 | `AR_CUIT` | CUIT / CUIL de Argentina | Dígito verificador. Se detecta sin contexto. |
 | `AR_DNI` | DNI de Argentina | Necesita una palabra clave cerca («DNI»). |
 | `CL_RUT` | RUT / RUN de Chile | Dígito verificador (0-9 o K). Con guion se detecta sin contexto; sin guion necesita «RUT» o «RUN» cerca. |
@@ -223,7 +223,7 @@ The most used open source PII tools (such as Microsoft Presidio) ship recognizer
 | `MX_RFC` | Mexico RFC with homoclave | Date and check digit; a wrong check digit (seen in old RFCs) lowers confidence but is still redacted. |
 | `CO_NIT` | Colombia NIT | DIAN check digit. With a dash it needs no context; without one it needs "NIT" nearby. |
 | `CO_CC` | Colombia citizen ID (cédula) | Requires a nearby keyword. |
-| `CO_RADICADO` | Colombia court case number (radicado, 23 digits) | No check digit: department, year and sequence are checked. Complete and with dashes it needs no context; otherwise it needs a nearby keyword ("radicado", "proceso"…). |
+| `CO_RADICADO` | Colombia court case number (radicado, 23 digits) | No check digit: department, year and sequence are checked. Complete, with two or more dashes and no spaces, it needs no context; otherwise it needs a nearby keyword ("radicado", "proceso"…). |
 | `AR_CUIT` | Argentina CUIT / CUIL | Check digit. Detected without context. |
 | `AR_DNI` | Argentina DNI | Requires a nearby keyword. |
 | `CL_RUT` | Chile RUT / RUN | Check digit (0-9 or K). With a dash it needs no context; without one it needs "RUT" or "RUN" nearby. |

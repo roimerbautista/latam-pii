@@ -95,6 +95,7 @@ fn radicado_forma_segun_el_acuerdo_201() {
     // Departamento que no existe (12), año fuera de rango y consecutivo cero.
     assert!(!checksum::co_radicado_shape("12001310300120990012300"));
     assert!(!checksum::co_radicado_shape("11001310300118990012300"));
+    assert!(!checksum::co_radicado_shape("11001310300121000012300"));
     assert!(!checksum::co_radicado_shape("11001310300120990000000"));
     // Largo distinto de 23.
     assert!(!checksum::co_radicado_shape("1100131030012099001230"));
@@ -111,6 +112,7 @@ fn radicado_con_guiones_se_detecta_sin_contexto() {
         "Ver 11001-3103-001-2099-00123-00 en el portal",
         "Ver 1100131030012099-00123-00 en el portal",
         "Ver 11001–31–03–001–2099–00123–00 en el portal",
+        "Ver 11001\u{2011}31\u{2011}03\u{2011}001\u{2011}2099\u{2011}00123\u{2011}00 en el portal",
     ] {
         let found = kinds(t);
         assert_eq!(found.len(), 1, "{t}");
@@ -122,6 +124,10 @@ fn radicado_con_guiones_se_detecta_sin_contexto() {
 fn radicado_seguido_o_con_espacios_necesita_contexto() {
     assert!(kinds("Referencia 11001310300120990012300").is_empty());
     assert!(kinds("Referencia 11 001 31 03 001 2099 00123 00").is_empty());
+    assert!(kinds("Referencia 11001 - 31 - 03 - 001 - 2099 - 00123 - 00").is_empty());
+    // No es un documento de identidad: las palabras genéricas no le sirven.
+    assert!(kinds("Documento 11001310300120990012300").is_empty());
+    assert!(kinds("Documento de identidad 11001310300120990012300").is_empty());
     for t in [
         "Radicado: 11001310300120990012300",
         "RADICACIÓN: 11 001 31 03 001 2099 00123 00",
@@ -134,6 +140,10 @@ fn radicado_seguido_o_con_espacios_necesita_contexto() {
         "Tutela No. 11001310300120990012300",
         "Radicados 11001310300120990012300",
         "Procesos: 11001310300120990012300",
+        "Radicaciones 11001310300120990012300",
+        "Expedientes 11001310300120990012300",
+        "Demanda 11001310300120990012300 ante el juzgado",
+        "Radicado 11001\u{a0}31\u{a0}03\u{a0}001\u{a0}2099\u{a0}00123\u{a0}00",
     ] {
         let found = kinds(t);
         assert_eq!(found.len(), 1, "{t}");
@@ -151,8 +161,34 @@ fn radicado_sin_los_digitos_de_recursos_necesita_contexto() {
             "11001-31-03-001-2099-00123",
         ),
         ("Proceso 110013103001209900123", "110013103001209900123"),
+        ("CUI 110016000028209900123", "110016000028209900123"),
     ] {
         assert_eq!(kinds(t), vec![(IdKind::CoRadicado, expected.into())], "{t}");
+    }
+}
+
+#[test]
+fn radicado_no_se_come_el_dia_ni_la_hora_que_sigue() {
+    let d = Detector::new();
+    for (t, expected) in [
+        (
+            "Radicado 11001-31-03-001-2099-00123 12 de mayo",
+            "Radicado [CO_RADICADO_1] 12 de mayo",
+        ),
+        (
+            "Radicado 11001-31-03-001-2099-00123 - 12 de mayo",
+            "Radicado [CO_RADICADO_1] - 12 de mayo",
+        ),
+        (
+            "Proceso 110013103001209900123 10:30 audiencia",
+            "Proceso [CO_RADICADO_1] 10:30 audiencia",
+        ),
+        (
+            "Radicado 11001 31 03 001 2099 00123 00 12 de mayo",
+            "Radicado [CO_RADICADO_1] 12 de mayo",
+        ),
+    ] {
+        assert_eq!(d.redact(t).text, expected, "{t}");
     }
 }
 
