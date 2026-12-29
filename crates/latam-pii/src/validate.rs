@@ -24,7 +24,12 @@ impl IdKind {
     pub fn has_check_digit(self) -> bool {
         !matches!(
             self,
-            IdKind::PeDni | IdKind::PeCe | IdKind::ArDni | IdKind::CoCc | IdKind::VeCi
+            IdKind::PeDni
+                | IdKind::PeCe
+                | IdKind::ArDni
+                | IdKind::CoCc
+                | IdKind::CoRadicado
+                | IdKind::VeCi
         )
     }
 }
@@ -84,6 +89,11 @@ mod tests {
             (IdKind::MxCurp, "PEGJ800101HDFRRN03", "PEGJ800101HDFRRN04"),
             (IdKind::MxRfc, "PEGJ800101AB6", "PEGJ800101AB7"),
             (IdKind::CoNit, "900.123.456-8", "900.123.456-7"),
+            (
+                IdKind::CoRadicado,
+                "11001-31-03-001-2099-00123-00",
+                "12001-31-03-001-2099-00123-00",
+            ),
             (IdKind::ArCuit, "27-12345678-0", "27-12345678-1"),
             (IdKind::ClRut, "12.345.678-5", "12.345.678-6"),
             (IdKind::EcCi, "1712345675", "1712345676"),

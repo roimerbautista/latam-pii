@@ -2,6 +2,9 @@
 
 ## [Sin publicar]
 
+### Agregado
+- Colombia: radicado de un proceso judicial (`CO_RADICADO`), el código único de 23 dígitos del Acuerdo 201 de 1997. No tiene dígito verificador: se revisan el departamento, el año y el consecutivo. Con guiones se detecta sin contexto; seguido o con espacios necesita «radicado», «radicación», «rad.», «proceso» o «expediente» cerca.
+
 ## [0.1.1] - 2026-12-28
 
 ### Corregido

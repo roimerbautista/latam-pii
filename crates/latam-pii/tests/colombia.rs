@@ -1,6 +1,7 @@
-//! Pruebas de los documentos de Colombia. Todos los números son inventados.
+//! Pruebas de los documentos de Colombia. Todos los números son inventados; los
+//! radicados usan el año 2099 para que ninguno sea el de un proceso real.
 
-use latam_pii::{checksum, Country, Detector, IdKind};
+use latam_pii::{checksum, is_valid, Country, Detector, IdKind};
 
 fn fixtures(name: &str) -> Vec<(String, bool)> {
     let path = format!("{}/tests/fixtures/{name}", env!("CARGO_MANIFEST_DIR"));
@@ -82,6 +83,105 @@ fn ocultar_y_restaurar_ida_y_vuelta() {
     assert_eq!(
         r.text,
         "Contrato entre [CO_NIT_1] y la persona con cédula [CO_CC_1]."
+    );
+    assert_eq!(r.vault.restore(&r.text), original);
+}
+
+#[test]
+fn radicado_forma_segun_el_acuerdo_201() {
+    assert!(checksum::co_radicado_shape("11001310300120990012300"));
+    // Tribunales: el despacho va en 000 (Circular PCSJC19-7).
+    assert!(checksum::co_radicado_shape("25000234100020990004401"));
+    // Departamento que no existe (12), año fuera de rango y consecutivo cero.
+    assert!(!checksum::co_radicado_shape("12001310300120990012300"));
+    assert!(!checksum::co_radicado_shape("11001310300118990012300"));
+    assert!(!checksum::co_radicado_shape("11001310300120990000000"));
+    // Largo distinto de 23.
+    assert!(!checksum::co_radicado_shape("1100131030012099001230"));
+    assert!(!checksum::co_radicado_shape("110013103001209900123000"));
+}
+
+#[test]
+fn radicado_con_guiones_se_detecta_sin_contexto() {
+    for t in [
+        "Ver 11001-31-03-001-2099-00123-00 en el portal",
+        "Ver 11-001-31-03-001-2099-00123-00 en el portal",
+        "Ver 110013103001-2099-00123-00 en el portal",
+        "Tutela 25000-23-41-000-2099-00044-01(AC)",
+    ] {
+        let found = kinds(t);
+        assert_eq!(found.len(), 1, "{t}");
+        assert_eq!(found[0].0, IdKind::CoRadicado, "{t}");
+    }
+}
+
+#[test]
+fn radicado_seguido_o_con_espacios_necesita_contexto() {
+    assert!(kinds("Referencia 11001310300120990012300").is_empty());
+    assert!(kinds("Referencia 11 001 31 03 001 2099 00123 00").is_empty());
+    for t in [
+        "Radicado: 11001310300120990012300",
+        "RADICACIÓN: 11 001 31 03 001 2099 00123 00",
+        "Rad. 11001 31 03 001 2099 00123 00",
+        "Proceso No. 11001310300120990012300",
+        "expediente 11001310300120990012300",
+    ] {
+        let found = kinds(t);
+        assert_eq!(found.len(), 1, "{t}");
+        assert_eq!(found[0].0, IdKind::CoRadicado, "{t}");
+    }
+}
+
+#[test]
+fn radicado_con_forma_invalida_no_se_detecta() {
+    assert!(kinds("Radicado 12001-31-03-001-2099-00123-00").is_empty());
+    assert!(kinds("Radicado 11001-31-03-001-1899-00123-00").is_empty());
+    assert!(kinds("Radicado 11001-31-03-001-2099-00000-00").is_empty());
+}
+
+#[test]
+fn radicado_pegado_a_otros_digitos_no_se_detecta() {
+    assert!(kinds("Radicado 911001310300120990012300").is_empty());
+    assert!(kinds("Radicado 110013103001209900123009").is_empty());
+}
+
+#[test]
+fn radicado_no_se_parte_en_una_cedula() {
+    // Con «cédula» cerca, los grupos del radicado no se toman como cédula.
+    let t = "Demandante con cédula, radicado 11 001 31 03 001 2099 00123 00";
+    assert_eq!(
+        kinds(t),
+        vec![(IdKind::CoRadicado, "11 001 31 03 001 2099 00123 00".into())]
+    );
+}
+
+#[test]
+fn radicado_valido_como_numero_suelto() {
+    assert!(is_valid(
+        IdKind::CoRadicado,
+        "11001-31-03-001-2099-00123-00"
+    ));
+    assert!(is_valid(IdKind::CoRadicado, "11001310300120990012300"));
+    assert!(is_valid(
+        IdKind::CoRadicado,
+        "11 001 31 03 001 2099 00123 00"
+    ));
+    assert!(!is_valid(
+        IdKind::CoRadicado,
+        "12001-31-03-001-2099-00123-00"
+    ));
+    assert!(!is_valid(IdKind::CoRadicado, "2099-00123"));
+}
+
+#[test]
+fn radicado_ida_y_vuelta() {
+    let original = "Me notificaron del proceso 11001-31-03-001-2099-00123-00, \
+                    donde soy demandado con cédula 80123456.";
+    let r = Detector::new().redact(original);
+    assert_eq!(
+        r.text,
+        "Me notificaron del proceso [CO_RADICADO_1], \
+         donde soy demandado con cédula [CO_CC_1]."
     );
     assert_eq!(r.vault.restore(&r.text), original);
 }

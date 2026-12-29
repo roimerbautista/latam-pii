@@ -28,6 +28,7 @@ Las herramientas abiertas más usadas para ocultar datos personales (como Micros
 | `MX_RFC` | RFC de México con homoclave (personas y empresas) | Fecha y dígito verificador. Si el verificador no cuadra (pasa con RFC antiguos), igual se oculta si hay «RFC» antes, con menos confianza. |
 | `CO_NIT` | NIT de Colombia | Dígito de verificación de la DIAN. Con guion se detecta sin contexto; sin guion necesita «NIT» cerca. |
 | `CO_CC` | Cédula de ciudadanía de Colombia | Necesita una palabra clave cerca («cédula», «C.C.»). |
+| `CO_RADICADO` | Radicado de un proceso judicial de Colombia (código único del proceso, 23 dígitos) | Sin dígito verificador: se revisan el departamento, el año y el consecutivo. Con guiones (`11001-31-03-001-2099-00123-00`) se detecta sin contexto; seguido o con espacios necesita «radicado», «radicación», «rad.», «proceso» o «expediente» cerca. |
 | `AR_CUIT` | CUIT / CUIL de Argentina | Dígito verificador. Se detecta sin contexto. |
 | `AR_DNI` | DNI de Argentina | Necesita una palabra clave cerca («DNI»). |
 | `CL_RUT` | RUT / RUN de Chile | Dígito verificador (0-9 o K). Con guion se detecta sin contexto; sin guion necesita «RUT» o «RUN» cerca. |
@@ -35,6 +36,8 @@ Las herramientas abiertas más usadas para ocultar datos personales (como Micros
 | `EC_RUC` | RUC de Ecuador (persona natural, sociedad o entidad pública) | Verificador según el tipo. Se detecta sin contexto. |
 | `VE_RIF` | RIF de Venezuela (V, E, J, P o G) | Dígito verificador. Se detecta sin contexto. |
 | `VE_CI` | Cédula de identidad de Venezuela | Escrita como `V-12.345.678` se detecta sola; si no, necesita «cédula» o «C.I.» cerca. |
+
+El radicado no es un documento de identidad, pero con él cualquiera puede consultar en línea las partes de un proceso judicial, así que también se oculta.
 
 ¿Falta tu país? Revisa [CONTRIBUTING.md](CONTRIBUTING.md): agregar uno es una contribución pequeña y bienvenida.
 
@@ -159,7 +162,7 @@ Un dígito verificador mal escrito no deja pasar el documento: si su propia pala
 Sobre las palabras clave:
 
 - Se buscan hasta 48 caracteres antes del número y 24 después. No cuentan si en medio hay otro número largo: en «DNI 12345678 y pedido 87654321» solo se oculta el primero. Una hora o una fecha en medio (como en un chat) no las corta.
-- Además de las de cada documento, sirven «documento», «identificación» e «identidad», pero solo justo antes del número (`Nro. de documento: 12345678`): en «el documento factura F0012345» no cuentan. No valen para el carné de extranjería, la cédula colombiana ni el DNI argentino, que aceptan códigos demasiado comunes. A la cédula colombiana y al DNI argentino sí les sirve una frase inequívoca justo antes: «documento de identidad» o «nro. de documento», con un poco menos de confianza (+0,10).
+- Además de las de cada documento, sirven «documento», «identificación» e «identidad», pero solo justo antes del número (`Nro. de documento: 12345678`): en «el documento factura F0012345» no cuentan. No valen para el carné de extranjería, la cédula colombiana ni el DNI argentino, que aceptan códigos demasiado comunes, ni para el radicado judicial, que no es un documento de identidad. A la cédula colombiana y al DNI argentino sí les sirve una frase inequívoca justo antes: «documento de identidad» o «nro. de documento», con un poco menos de confianza (+0,10).
 - Las siglas cortas y ambiguas («CC», «CI», «CE», «RUN», «CDI») solo cuentan en mayúsculas, o con mayúscula inicial y dos puntos justo antes del número (`Run: 123456785`): «150 cc» o «run the job» no son contexto.
 - También vale la palabra pegada al número (`DNI:12345678`, `RUC20123456786`).
 - Los números escritos con espacios (`50 690 972`, como en un dictado o una foto) se aceptan si hay una palabra clave cerca y no son un trozo de otro número más largo: en `+51 987 654 321` o en una tarjeta `4111 1111 1111 1111` no se busca un DNI.
@@ -218,6 +221,7 @@ The most used open source PII tools (such as Microsoft Presidio) ship recognizer
 | `MX_RFC` | Mexico RFC with homoclave | Date and check digit; a wrong check digit (seen in old RFCs) lowers confidence but is still redacted. |
 | `CO_NIT` | Colombia NIT | DIAN check digit. With a dash it needs no context; without one it needs "NIT" nearby. |
 | `CO_CC` | Colombia citizen ID (cédula) | Requires a nearby keyword. |
+| `CO_RADICADO` | Colombia court case number (radicado, 23 digits) | No check digit: department, year and sequence are checked. With dashes it needs no context; otherwise it needs a nearby keyword ("radicado", "proceso"…). |
 | `AR_CUIT` | Argentina CUIT / CUIL | Check digit. Detected without context. |
 | `AR_DNI` | Argentina DNI | Requires a nearby keyword. |
 | `CL_RUT` | Chile RUT / RUN | Check digit (0-9 or K). With a dash it needs no context; without one it needs "RUT" or "RUN" nearby. |
@@ -225,6 +229,8 @@ The most used open source PII tools (such as Microsoft Presidio) ship recognizer
 | `EC_RUC` | Ecuador RUC (individual, company or public entity) | Check digit by type. Detected without context. |
 | `VE_RIF` | Venezuela RIF (V, E, J, P or G) | Check digit. Detected without context. |
 | `VE_CI` | Venezuela citizen ID | Written as `V-12.345.678` it needs no context; otherwise it needs a nearby keyword. |
+
+The court case number is not an ID document, but anyone can look up the parties of a case online with it, so it is redacted too.
 
 The same number can be valid in two countries (`20123456786` is both a Peruvian RUC and an Argentine CUIT). The one with its keyword nearby wins; otherwise the first country passed to `countries(...)` wins. If your texts come from one country, select only that one.
 
