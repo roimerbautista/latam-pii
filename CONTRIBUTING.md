@@ -1,6 +1,8 @@
 # Cómo contribuir / Contributing
 
-Gracias por ayudar. El aporte más útil es **agregar un país o un documento**. Cada país pendiente tiene su issue lista en [docs/issues](docs/issues/README.md); otras ideas están en [docs/ISSUES_SUGERIDOS.md](docs/ISSUES_SUGERIDOS.md).
+Gracias por ayudar. El aporte más útil es **agregar un país o un documento**. Cada país pendiente tiene su [issue en GitHub](https://github.com/roimerbautista/latam-pii/issues?q=is%3Aissue+is%3Aopen+label%3A%22nuevo+pa%C3%ADs%22); comenta en ella antes de empezar, para que nadie repita el trabajo. Más abajo hay [otras ideas](#otras-ideas).
+
+Al participar aceptas el [código de conducta](CODE_OF_CONDUCT.md).
 
 ## Antes de empezar
 
@@ -10,7 +12,7 @@ cd latam-pii
 cargo test --workspace        # debe pasar todo antes de tocar nada
 ```
 
-Necesitas Rust estable. Para regenerar los casos de prueba también necesitas Python con `pip install python-stdnum==2.2`.
+Necesitas Rust estable. El código también debe compilar con Rust 1.74, la versión mínima que admite el proyecto; la CI lo comprueba. Para regenerar los casos de prueba también necesitas Python con `pip install python-stdnum==2.2`.
 
 ## Ramas
 
@@ -73,6 +75,7 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
                 checksum: true,       // el verificador se comprobó
                 formatted: false,     // true si trae los separadores oficiales
                 needs_context: false, // true si no hay verificador o es fácil acertar por azar
+                own_context: false,   // true si exige su propia palabra clave («RUT») antes del número
             })
         },
     )]
@@ -87,13 +90,15 @@ Cómo elegir `needs_context`:
 - **Con verificador de un solo dígito** y sin formato distintivo: un número cualquiera pasa por azar alrededor de 1 de cada 10 veces, así que conviene `true` salvo que venga con su formato oficial (guion, puntos).
 - **Con dos dígitos verificadores o un formato muy distintivo** (CPF, CURP): `false`.
 
+Si el documento acepta casi cualquier número (como una cédula sin dígito verificador), agrégalo también al `match` de `generic` en `countries/mod.rs`: con `Generic::Phrase`, «documento 1234567» no lo oculta, pero «documento de identidad 1234567» sí.
+
 ### 4. Generar casos de prueba
 
 Si python-stdnum cubre el documento, agrega una función a `scripts/gen_fixtures.py` que escriba `crates/latam-pii/tests/fixtures/uy_rut.csv` con números válidos e inválidos, y corre `python3 scripts/gen_fixtures.py`. Los demás archivos de casos no deben cambiar.
 
 ### 5. Escribir las pruebas
 
-Crea `crates/latam-pii/tests/uy.rs`. Usa como modelo `tests/peru.rs` o `tests/chile.rs`. Como mínimo:
+Crea `crates/latam-pii/tests/uruguay.rs`. Usa como modelo `tests/peru.rs` o `tests/chile.rs`. Como mínimo:
 
 - El algoritmo coincide con los casos de python-stdnum (si existen).
 - Un número válido se detecta (con y sin formato).
@@ -107,6 +112,16 @@ Si agregas un país, actualiza también la lista de países esperados en `bindin
 ### 6. Documentar
 
 Agrega los documentos a la tabla del README (en español y en inglés) y a `CHANGELOG.md`.
+
+## Otras ideas
+
+- **Perú:** pasaporte; precisar el carné de extranjería (hoy se aceptan de 8 a 12 letras o números con contexto) con la fuente oficial de Migraciones y Cancillería.
+- **Brasil:** RG, CNH y PIS/PASEP.
+- **México:** NSS (número de seguridad social del IMSS).
+- **Argentina:** CBU (python-stdnum tiene `stdnum.ar.cbu`).
+- Detectar números partidos en varias líneas.
+- Aceptar dígitos de ancho completo (`１２３４５６７８`) normalizándolos antes de buscar.
+- Medir el rendimiento con `criterion` y publicar los resultados.
 
 ## Antes del PR
 
@@ -124,4 +139,4 @@ cargo test --workspace
 
 ---
 
-**English:** branch from `develop` and open the PR against `develop`. To add a country: register it in `kind.rs`, write the check digit in `checksum.rs`, add a recognizer file under `countries/` and register it, generate fixtures with python-stdnum when available, add tests modelled on `tests/peru.rs`, and update the README and CHANGELOG. Never use real people's or companies' ID numbers; cite a source for every algorithm; run fmt, clippy and tests before opening the PR.
+**English:** pick an [open issue](https://github.com/roimerbautista/latam-pii/issues) and comment on it first; by taking part you accept the [code of conduct](CODE_OF_CONDUCT.md). Branch from `develop` and open the PR against `develop`. To add a country: register it in `kind.rs`, write the check digit in `checksum.rs`, add a recognizer file under `countries/` and register it, generate fixtures with python-stdnum when available, add tests modelled on `tests/peru.rs`, and update the README and CHANGELOG. Never use real people's or companies' ID numbers; cite a source for every algorithm; run fmt, clippy and tests before opening the PR.
