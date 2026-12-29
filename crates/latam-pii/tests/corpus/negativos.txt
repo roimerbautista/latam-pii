@@ -39,3 +39,7 @@ Cc: juan, total 80123456 por el pedido de diciembre.
 Pedido 20123456785 despachado, guía 23-84012854-8.
 ---
 Código de lote 895.733.797-09 y el documento 66.265.371/4532-49 del proveedor.
+---
+Referencia de pago 11001310300120990012300 aprobada. Guarda el comprobante.
+---
+Rad. 2099-00123: el auto quedó en firme.

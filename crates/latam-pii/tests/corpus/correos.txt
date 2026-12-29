@@ -42,3 +42,11 @@ Buenos días, mi cédula es {{EC_CI:1734988973}} y el RUC de mi negocio {{EC_RUC
 Asunto: Pago a proveedor
 
 El RIF del proveedor es {{VE_RIF:J-03843057-1}} y la cédula del encargado {{VE_CI:V-12.345.678}}.
+---
+Asunto: Poder para el proceso
+
+Doctora, le comparto el radicado {{CO_RADICADO:11001310300120990012300}} del juzgado. La audiencia del proceso {{CO_RADICADO:05001-40-03-005-2099-00456-01}} quedó para febrero. Mi cédula es {{CO_CC:52.345.678}}.
+---
+Asunto: Recurso de casación
+
+Ref: Exp. {{CO_RADICADO:11001-3103-032-2099-00083-01}}. El tribunal lo cita como radicado {{CO_RADICADO:11001 3103 032 2099 00083 01}}.
