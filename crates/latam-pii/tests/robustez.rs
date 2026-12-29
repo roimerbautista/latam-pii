@@ -333,3 +333,43 @@ fn frases_inequivocas_sirven_para_colombia_y_argentina() {
     let r = Detector::new().redact("Nro. de documento: 12345678");
     assert_eq!(r.text, "Nro. de documento: [PE_DNI_1]");
 }
+
+#[test]
+fn numeros_separados_por_coma_barra_o_en_un_enlace() {
+    let d = Detector::new();
+    for (t, esperado) in [
+        ("RUC 20123456786,20512345671", "RUC [PE_RUC_1],[PE_RUC_2]"),
+        ("RUC 20123456786/20512345671", "RUC [PE_RUC_1]/[PE_RUC_2]"),
+        ("1,20123456786,Ana,Lima", "1,[PE_RUC_1],Ana,Lima"),
+        ("Ana,20123456786,25,Lima", "Ana,[PE_RUC_1],25,Lima"),
+        (
+            "Ana,123.456.789-09,529.982.247-25",
+            "Ana,[BR_CPF_1],[BR_CPF_2]",
+        ),
+        (
+            "https://x.pe/?dni=12345678&x=1",
+            "https://x.pe/?dni=[PE_DNI_1]&x=1",
+        ),
+        (
+            "https://x.pe/?a=1&ruc=20123456786&x=1",
+            "https://x.pe/?a=1&ruc=[PE_RUC_1]&x=1",
+        ),
+        (
+            "https://x.pe/ruc/20123456786/ver",
+            "https://x.pe/ruc/[PE_RUC_1]/ver",
+        ),
+    ] {
+        let r = d.redact(t);
+        assert_eq!(r.text, esperado);
+        assert_eq!(r.vault.restore(&r.text), t);
+    }
+    // Cantidades y coordenadas: la coma es parte del número.
+    for t in [
+        "Total del DNI: 12345678,50 soles",
+        "Total S/ 20123456786,50",
+        "cédula, ubicación -12,0463731",
+        "Monto 1,234,567.89 y 80,123,456",
+    ] {
+        assert!(d.detect(t).is_empty(), "{t}");
+    }
+}
