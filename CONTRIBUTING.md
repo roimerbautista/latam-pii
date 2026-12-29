@@ -37,7 +37,7 @@ En `crates/latam-pii/src/kind.rs`:
 
 ### 2. Escribir el dígito verificador
 
-En `crates/latam-pii/src/checksum.rs`, una función pública que recibe el número compactado (solo dígitos y letras, en mayúsculas) y devuelve `bool`. Cita la fuente en el comentario:
+En `crates/latam-pii/src/checksum.rs`, una función pública que recibe el número compactado (solo dígitos y letras, en mayúsculas) y devuelve `bool`. Cita la fuente en el comentario. El ejemplo está incompleto: `clippy` y las pruebas pasan cuando escribas el cálculo.
 
 ```rust
 /// RUT de Uruguay. Fuente: <enlace a la fuente oficial o a python-stdnum>.
@@ -72,10 +72,14 @@ pub(super) fn recognizers() -> Vec<Recognizer> {
         RUT_CONTEXT,
         |_raw, compact| {
             checksum::uy_rut(compact).then_some(Check {
-                checksum: true,       // el verificador se comprobó
-                formatted: false,     // true si trae los separadores oficiales
-                needs_context: false, // true si no hay verificador o es fácil acertar por azar
-                own_context: false,   // true si exige su propia palabra clave («RUT») antes del número
+                // El verificador se comprobó.
+                checksum: true,
+                // `true` si trae los separadores oficiales.
+                formatted: false,
+                // `true` si no hay verificador o es fácil acertar por azar.
+                needs_context: true,
+                // `true` si exige su propia palabra clave («RUT») antes del número.
+                own_context: false,
             })
         },
     )]
@@ -94,7 +98,7 @@ Si el documento acepta casi cualquier número (como una cédula sin dígito veri
 
 ### 4. Generar casos de prueba
 
-Si python-stdnum cubre el documento, agrega una función a `scripts/gen_fixtures.py` que escriba `crates/latam-pii/tests/fixtures/uy_rut.csv` con números válidos e inválidos, y corre `python3 scripts/gen_fixtures.py`. Los demás archivos de casos no deben cambiar.
+Si python-stdnum cubre el documento, agrega una función a `scripts/gen_fixtures.py` que escriba `crates/latam-pii/tests/fixtures/uy_rut.csv` con números válidos e inválidos, llámala en el bloque `__main__` del final y corre `python3 scripts/gen_fixtures.py`. Los demás archivos de casos no deben cambiar.
 
 ### 5. Escribir las pruebas
 
