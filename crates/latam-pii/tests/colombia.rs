@@ -108,6 +108,9 @@ fn radicado_con_guiones_se_detecta_sin_contexto() {
         "Ver 11-001-31-03-001-2099-00123-00 en el portal",
         "Ver 110013103001-2099-00123-00 en el portal",
         "Tutela 25000-23-41-000-2099-00044-01(AC)",
+        "Ver 11001-3103-001-2099-00123-00 en el portal",
+        "Ver 1100131030012099-00123-00 en el portal",
+        "Ver 11001–31–03–001–2099–00123–00 en el portal",
     ] {
         let found = kinds(t);
         assert_eq!(found.len(), 1, "{t}");
@@ -125,11 +128,38 @@ fn radicado_seguido_o_con_espacios_necesita_contexto() {
         "Rad. 11001 31 03 001 2099 00123 00",
         "Proceso No. 11001310300120990012300",
         "expediente 11001310300120990012300",
+        "Radicado 11001 3103 001 2099 00123 00",
+        "Radicado 11001 - 31 - 03 - 001 - 2099 - 00123 - 00",
+        "Exp. 11001 3103 001 2099 00123 00",
+        "Tutela No. 11001310300120990012300",
+        "Radicados 11001310300120990012300",
+        "Procesos: 11001310300120990012300",
     ] {
         let found = kinds(t);
         assert_eq!(found.len(), 1, "{t}");
         assert_eq!(found[0].0, IdKind::CoRadicado, "{t}");
     }
+}
+
+#[test]
+fn radicado_sin_los_digitos_de_recursos_necesita_contexto() {
+    assert!(kinds("Ver 11001-31-03-001-2099-00123 en el portal").is_empty());
+    assert!(kinds("Referencia 110013103001209900123").is_empty());
+    for (t, expected) in [
+        (
+            "Radicado 11001-31-03-001-2099-00123.",
+            "11001-31-03-001-2099-00123",
+        ),
+        ("Proceso 110013103001209900123", "110013103001209900123"),
+    ] {
+        assert_eq!(kinds(t), vec![(IdKind::CoRadicado, expected.into())], "{t}");
+    }
+}
+
+#[test]
+fn radicado_con_un_solo_guion_necesita_contexto() {
+    assert!(kinds("Lote 110013103001209900123-00").is_empty());
+    assert_eq!(kinds("Radicado 110013103001209900123-00").len(), 1);
 }
 
 #[test]

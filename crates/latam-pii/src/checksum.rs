@@ -185,6 +185,10 @@ const CO_DEPARTAMENTOS: [u32; 33] = [
 /// consecutivo de recursos (2). Se comprueba que el municipio empiece con el
 /// código de un departamento, que el año esté entre 1900 y 2099 y que el
 /// consecutivo de radicación no sea cero (empieza en 1 cada año).
+///
+/// Fuente: Circular PCSJC19-7 de 2019 del Consejo Superior de la Judicatura,
+/// sobre el cumplimiento del código único de radicación:
+/// <https://portalhistorico.ramajudicial.gov.co/documents/2210871/0/Circular-PCSJC19-7-Cumplimiento-del-C%C3%B3digo-%C3%9Anico-de-Radicaci%C3%B3n.pdf/36ff0668-5465-4660-a6fb-41500bc2784c>
 pub fn co_radicado_shape(n: &str) -> bool {
     let Some(d) = digits(n) else { return false };
     if d.len() != 23 {
