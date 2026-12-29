@@ -9,7 +9,7 @@ Entrada:   Hola, soy Ana (DNI 12345678) y facturo al RUC 20123456786.
 Al modelo: Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
 ```
 
-> **Estado:** primera versión (0.1.1). Cubre **Perú**, **Brasil**, **México**, **Colombia**, **Argentina**, **Chile**, **Ecuador** y **Venezuela**.
+> **Estado:** primera versión (0.1.1). Cubre **Perú**, **Brasil**, **México**, **Colombia**, **Argentina**, **Chile**, **Ecuador**, **Venezuela** y **Uruguay**.
 
 ## Por qué
 
@@ -35,10 +35,12 @@ Las herramientas abiertas más usadas para ocultar datos personales (como Micros
 | `EC_RUC` | RUC de Ecuador (persona natural, sociedad o entidad pública) | Verificador según el tipo. Se detecta sin contexto. |
 | `VE_RIF` | RIF de Venezuela (V, E, J, P o G) | Dígito verificador. Se detecta sin contexto. |
 | `VE_CI` | Cédula de identidad de Venezuela | Escrita como `V-12.345.678` se detecta sola; si no, necesita «cédula» o «C.I.» cerca. |
+| `UY_RUT` | RUT de Uruguay (12 dígitos) | Prefijo de departamento, bloque `001` y dígito verificador. Se detecta sin contexto. |
+| `UY_CI` | Cédula de identidad de Uruguay | Dígito verificador (6 o 7 dígitos de cuerpo). Con guion se detecta sin contexto; sin guion necesita «cédula» o «C.I.» cerca. |
 
 ¿Falta tu país? Revisa [CONTRIBUTING.md](CONTRIBUTING.md): agregar uno es una contribución pequeña y bienvenida.
 
-Un mismo número puede ser válido en dos países (por ejemplo, `20123456786` es RUC peruano y CUIT argentino). Gana el que tenga su palabra clave cerca; si ninguno la tiene, gana el país que va primero en `countries(...)`. Por defecto el orden es Perú, México, Colombia, Argentina, Chile, Ecuador, Venezuela y Brasil; si tus textos son de un solo país, elige solo ese.
+Un mismo número puede ser válido en dos países (por ejemplo, `20123456786` es RUC peruano y CUIT argentino). Gana el que tenga su palabra clave cerca; si ninguno la tiene, gana el país que va primero en `countries(...)`. Por defecto el orden es Perú, México, Colombia, Argentina, Chile, Ecuador, Venezuela, Brasil y Uruguay; si tus textos son de un solo país, elige solo ese.
 
 ## Cómo se usa
 
@@ -199,7 +201,7 @@ Input:     Hola, soy Ana (DNI 12345678) y facturo al RUC 20123456786.
 To model:  Hola, soy Ana (DNI [PE_DNI_1]) y facturo al RUC [PE_RUC_1].
 ```
 
-> **Status:** first version (0.1.1). It covers **Peru**, **Brazil**, **Mexico**, **Colombia**, **Argentina**, **Chile**, **Ecuador** and **Venezuela**.
+> **Status:** first version (0.1.1). It covers **Peru**, **Brazil**, **Mexico**, **Colombia**, **Argentina**, **Chile**, **Ecuador**, **Venezuela** and **Uruguay**.
 
 ### Why
 
@@ -225,6 +227,8 @@ The most used open source PII tools (such as Microsoft Presidio) ship recognizer
 | `EC_RUC` | Ecuador RUC (individual, company or public entity) | Check digit by type. Detected without context. |
 | `VE_RIF` | Venezuela RIF (V, E, J, P or G) | Check digit. Detected without context. |
 | `VE_CI` | Venezuela citizen ID | Written as `V-12.345.678` it needs no context; otherwise it needs a nearby keyword. |
+| `UY_RUT` | Uruguay RUT (12-digit tax ID) | Department prefix, `001` block and check digit. Detected without context. |
+| `UY_CI` | Uruguay citizen ID (cédula) | Check digit (6- or 7-digit body). With a dash it needs no context; without one it needs a nearby keyword. |
 
 The same number can be valid in two countries (`20123456786` is both a Peruvian RUC and an Argentine CUIT). The one with its keyword nearby wins; otherwise the first country passed to `countries(...)` wins. If your texts come from one country, select only that one.
 

@@ -2,6 +2,9 @@
 
 ## [Sin publicar]
 
+### Agregado
+- Uruguay: RUT (`UY_RUT`) y cédula de identidad (`UY_CI`).
+
 ## [0.1.1] - 2026-12-28
 
 ### Corregido

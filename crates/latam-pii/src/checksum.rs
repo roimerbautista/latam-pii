@@ -297,3 +297,45 @@ pub fn ve_rif(n: &str) -> bool {
     };
     d[8] == expected
 }
+
+/// Comprueba la estructura del RUT de Uruguay (12 dígitos, departamento 01..22,
+/// secuencia distinta de 000000 y bloque 001), sin revisar el dígito verificador.
+pub(crate) fn uy_rut_shape(n: &str) -> bool {
+    if n.len() != 12 {
+        return false;
+    }
+    let Some(d) = digits(n) else { return false };
+    let dept = d[0] * 10 + d[1];
+    (1..=22).contains(&dept) && &n[2..8] != "000000" && &n[8..11] == "001"
+}
+
+/// RUT de Uruguay (12 dígitos).
+/// Fuente: `python-stdnum` 2.2 (`stdnum.uy.rut`), basado en AGESIC / DGI.
+pub fn uy_rut(n: &str) -> bool {
+    if !uy_rut_shape(n) {
+        return false;
+    }
+    let Some(d) = digits(n) else { return false };
+    let rem = (11 - weighted(&d[..11], &[4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]) % 11) % 11;
+    rem == d[11]
+}
+
+/// Cédula de identidad de Uruguay (6 o 7 dígitos de cuerpo más 1 dígito verificador).
+/// Si el cuerpo tiene 6 dígitos se antepone un 0.
+/// Fuente: <https://identificacioncivil.com/calculadora-digito-verificador-cedula-identidad/>.
+pub fn uy_ci(n: &str) -> bool {
+    if (n.len() != 7 && n.len() != 8) || all_same(n) {
+        return false;
+    }
+    let Some(d) = digits(n) else { return false };
+    let (body, check) = if d.len() == 7 {
+        ([0, d[0], d[1], d[2], d[3], d[4], d[5]], d[6])
+    } else {
+        ([d[0], d[1], d[2], d[3], d[4], d[5], d[6]], d[7])
+    };
+    if body.iter().all(|&x| x == 0) {
+        return false;
+    }
+    let sum = weighted(&body, &[2, 9, 8, 7, 6, 3, 4]);
+    (10 - sum % 10) % 10 == check
+}

@@ -13,6 +13,7 @@ mod co;
 mod ec;
 mod mx;
 mod pe;
+mod uy;
 mod ve;
 
 /// Resultado de validar un candidato.
@@ -94,7 +95,7 @@ impl Recognizer {
             // estos dos últimos sí les sirve una frase inequívoca.
             generic: match kind {
                 IdKind::PeCe => Generic::No,
-                IdKind::CoCc | IdKind::ArDni => Generic::Phrase,
+                IdKind::CoCc | IdKind::ArDni | IdKind::UyCi => Generic::Phrase,
                 _ => Generic::Word,
             },
             check,
@@ -112,6 +113,7 @@ pub(crate) fn recognizers_for(country: Country) -> Vec<Recognizer> {
         Country::EC => ec::recognizers(),
         Country::MX => mx::recognizers(),
         Country::PE => pe::recognizers(),
+        Country::UY => uy::recognizers(),
         Country::VE => ve::recognizers(),
     }
 }
