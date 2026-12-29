@@ -1,6 +1,6 @@
 {
   "name": "latam-pii",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Detect and redact Latin American ID numbers (DNI, RUC, CUIT, RUT, CPF, CNPJ, CURP, RFC, NIT) before sending text to an AI model.",
   "keywords": ["pii", "redaction", "privacy", "latam", "llm"],
   "license": "Apache-2.0",

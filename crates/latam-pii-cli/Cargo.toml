@@ -13,6 +13,6 @@ name = "latam-pii"
 path = "src/main.rs"
 
 [dependencies]
-latam-pii = { path = "../latam-pii", version = "0.1.1", features = ["serde"] }
+latam-pii = { path = "../latam-pii", version = "0.2.0", features = ["serde"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
